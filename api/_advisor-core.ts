@@ -250,7 +250,7 @@ const G = {
   maxMsgChars: 500, // per message
   maxInputChars: 3000, // whole chat payload
   analysisMaxTokens: 600,
-  chatMaxTokens: 300,
+  chatMaxTokens: 400,
   callsPerMinute: 8, // per server instance
   dailyTokenBudget: 200_000, // input+output per server instance per UTC day (best effort; the Anthropic console spend limit is the hard cap)
 };
@@ -334,7 +334,7 @@ export async function advise(args: AdvisorArgs): Promise<AdvisorResult | { reply
 
   if (args.mode === 'chat') {
     if (!args.anthropicKey) throw new Error('ANTHROPIC_API_KEY is not configured on the server.');
-    const system = `${SYSTEM_BASE}\n\nTASK: CHAT\nThe operator is chatting with you on the AI Advisory page, beside the findings. Answer their question using the current data and findings below and anything they tell you about their situation (for example what they changed or how long something has been running). Answer in under 110 words.\n\nCURRENT DATA AND FINDINGS (live, from the rule engine):\n${summary}`;
+    const system = `${SYSTEM_BASE}\n\nTASK: CHAT\nThe operator is chatting with you on the AI Advisory page, beside the findings. Answer their question using the current data and findings below and anything they tell you about their situation (for example what they changed or how long something has been running). Answer in at most 90 words, using at most four short points, and always finish your last sentence.\n\nCURRENT DATA AND FINDINGS (live, from the rule engine):\n${summary}`;
     const { text, usage } = await callClaude(args, system, history, G.chatMaxTokens);
     return { reply: text || '(no response)', usage };
   }
